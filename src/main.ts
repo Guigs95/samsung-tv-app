@@ -92,6 +92,21 @@ home.setPlaylist(playlist);
 registerTvKeys();
 installLogoFallback();
 screens.push(home);
+hideSplash();
+watchNetwork();
+
+function hideSplash(): void {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  splash.classList.add('is-hidden');
+  setTimeout(() => splash.remove(), 400);
+}
+
+/** Prévient quand la TV perd ou retrouve le réseau : sans lui, ni playlist, ni guide, ni flux. */
+function watchNetwork(): void {
+  window.addEventListener('offline', () => toast('Connexion réseau perdue.', 6000));
+  window.addEventListener('online', () => toast('Connexion réseau rétablie.'));
+}
 
 onKey((key) => {
   if (exitDialog.handleKey(key)) return;

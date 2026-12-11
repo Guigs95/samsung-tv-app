@@ -1,9 +1,10 @@
-import Hls from 'hls.js';
+import type Hls from 'hls.js';
 import { networkUrl } from '../iptv/loader';
 import type { Player, PlayerEvents } from './player';
 
 // Lecteur du navigateur, pour développer sans TV : <video> natif, hls.js pour le HLS.
 // Les flux MPEG-TS bruts (.ts) ne sont lisibles que sur la TV.
+// hls.js (~500 kB) n'est chargé qu'en dev : le build de production, destiné à la TV, ne l'embarque pas.
 
 export function isHlsUrl(url: string): boolean {
   return /\.m3u8(\?|#|$)/i.test(url) || /[?&](type|format)=m3u8/i.test(url);
@@ -48,8 +49,15 @@ export class Html5Player implements Player {
       return;
     }
 
-    if (isHlsUrl(url) && Hls.isSupported()) {
-      const hls = new Hls({
+    const HlsClass = isHlsUrl(url) ? await loadHls() : undefined;
+    if (token !== this.token) return;
+    if (isHlsUrl(url) && !HlsClass && !this.video.canPlayType('application/vnd.apple.mpegurl')) {
+      this.fail('Flux HLS : lisible sur la TV, ou dans le navigateur avec npm run dev.');
+      return;
+    }
+
+    if (HlsClass) {
+      const hls = new HlsClass({
         // En dev, chaque requête (playlist, segments) passe par le proxy du serveur Vite.
         // Les adresses relatives des sous-playlists se résolvent ensuite d'elles-mêmes sous /__proxy/.
         xhrSetup: (xhr, requestUrl) => {
@@ -58,7 +66,7 @@ export class Html5Player implements Player {
         },
       });
       this.hls = hls;
-      hls.on(Hls.Events.ERROR, (_event, data) => {
+      hls.on(HlsClass.Events.ERROR, (_event, data) => {
         if (data.fatal && token === this.token) this.fail(hlsErrorMessage(data.type));
       });
       hls.loadSource(url);
@@ -117,8 +125,15 @@ export class Html5Player implements Player {
   }
 }
 
+/** hls.js en dev uniquement ; `undefined` en production ou si le navigateur ne gère pas MSE. */
+async function loadHls(): Promise<typeof Hls | undefined> {
+  if (!import.meta.env.DEV) return undefined;
+  const { default: HlsClass } = await import('hls.js');
+  return HlsClass.isSupported() ? HlsClass : undefined;
+}
+
 function hlsErrorMessage(type: string): string {
-  if (type === Hls.ErrorTypes.NETWORK_ERROR) return 'Connexion au flux impossible.';
-  if (type === Hls.ErrorTypes.MEDIA_ERROR) return 'Format de flux non pris en charge par le navigateur.';
+  if (type === 'networkError') return 'Connexion au flux impossible.';
+  if (type === 'mediaError') return 'Format de flux non pris en charge par le navigateur.';
   return 'Lecture impossible sur ce flux.';
 }

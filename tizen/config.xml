@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Manifeste Tizen, copié dans dist/ au build. Garder "version" aligné avec package.json. -->
+<!-- Manifeste Tizen, copié dans dist/ au build. "version" y est remplacée par celle de package.json. -->
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://github.com/Guigs95/samsung-tv-app" version="0.1.0" viewmodes="maximized">
+        id="https://github.com/Guigs95/samsung-tv-app" version="1.0.0" viewmodes="maximized">
   <!-- Autorise les requêtes vers n'importe quel domaine (playlists, flux, logos). -->
   <access origin="*" subdomains="true"/>
   <!-- package : exactement 10 caractères alphanumériques. -->

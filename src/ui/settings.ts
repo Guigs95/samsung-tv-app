@@ -61,6 +61,7 @@ export function createSettingsScreen(options: SettingsOptions): Screen {
         <button type="button" class="button" data-focusable data-action="resume"></button>
       </div>
       <p class="hint">OK sur un champ ouvre le clavier ; Terminé ou Entrée valide et charge.</p>
+      <p class="hint app-version">IPTV Player ${escapeHtml(__APP_VERSION__)}</p>
     </section>
   `);
 

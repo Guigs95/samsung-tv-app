@@ -72,7 +72,7 @@ Les outils `tizen` et `sdb` sont installés sous `~/tizen-studio/tools/` et ne s
 
 ### Phase 1 — Socle du projet
 
-- [x] Initialiser Vite + TypeScript + Vitest. ESLint reste à ajouter.
+- [x] Initialiser Vite + TypeScript + Vitest (lint ajouté en phase 7).
 - [x] Configurer Vite avec **`base: './'`**. Sinon, les chemins absolus `/assets/...` ne se résolvent pas dans un `.wgt` et l'écran reste noir.
 - [x] Régler `build.target: 'chrome94'` (TV 2023, Tizen 7.0). Les TV d'avant 2018 environ ne gèrent pas les modules ES et demanderaient `@vitejs/plugin-legacy` ; ce n'est pas le cas ici.
 - [x] Ajouter `tizen/config.xml` : id d'app, privilèges `internet`, `tv.inputdevice` et `http://developer.samsung.com/privilege/avplay` (à confirmer dans la doc AVPlay), entrée `<access origin="*" subdomains="true"/>` pour autoriser les requêtes réseau, profil `tv-samsung`.
@@ -151,10 +151,15 @@ Le bundle pèse ~600 kB à cause de hls.js, inutile sur la TV. Ce n'est pas gên
 
 ### Phase 7 — Finitions et livraison
 
-- [ ] Icône, écran de démarrage, numéro de version dans `config.xml`.
-- [ ] Recette sur la TV avec une checklist : démarrage à froid, coupure réseau, mise en veille / reprise, Retour, playlist vide.
-- [ ] `README.md` : installation des prérequis, `npm run deploy`, réinstallation après une mise à jour du firmware.
-- [ ] Tag `v1.0.0`.
+- [x] Version **1.0.0** : `package.json` fait foi, reportée automatiquement dans `config.xml` au build et affichée dans Réglages.
+- [x] Écran de démarrage (dans `index.html`, visible avant le chargement du script) ; messages de perte et de retour du réseau.
+- [x] Build TV allégé : hls.js n'est chargé qu'en dev, le bundle de production passe de ~600 kB à ~44 kB.
+- [x] Lint avec **oxlint** (`npm run lint`). typescript-eslint ne prend pas encore en charge TypeScript 7.
+- [x] Checklist de recette sur la TV : [docs/RECETTE.md](RECETTE.md).
+- [x] `README.md` : prérequis, développement, installation sur la TV, réinstallation après une mise à jour du firmware.
+- [ ] Dérouler la recette sur la TV.
+- [ ] Remplacer l'icône provisoire par une icône définitive.
+- [ ] Tag `v1.0.0` une fois la recette passée.
 
 ## Questions ouvertes
 

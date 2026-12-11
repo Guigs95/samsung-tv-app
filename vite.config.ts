@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
@@ -6,9 +6,10 @@ import { defineConfig, type Plugin } from 'vitest/config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
-// Fichiers propres à Tizen, copiés à la racine de dist/ pour l'empaquetage .wgt.
-const TIZEN_FILES = ['config.xml', 'icon.png'];
+/** Version de l'app : package.json fait foi, elle est reportée dans config.xml et affichée dans Réglages. */
+const version: string = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
 
+/** Copie les fichiers Tizen à la racine de dist/ pour l'empaquetage .wgt, avec la version à jour. */
 function copyTizenFiles(): Plugin {
   return {
     name: 'copy-tizen-files',
@@ -16,9 +17,13 @@ function copyTizenFiles(): Plugin {
     closeBundle() {
       const outDir = resolve(root, 'dist');
       mkdirSync(outDir, { recursive: true });
-      for (const file of TIZEN_FILES) {
-        copyFileSync(resolve(root, 'tizen', file), resolve(outDir, file));
+      const config = readFileSync(resolve(root, 'tizen', 'config.xml'), 'utf8');
+      const withVersion = config.replace(/(<widget\b[^>]*\sversion=")[^"]*(")/, `$1${version}$2`);
+      if (withVersion === config && !config.includes(`version="${version}"`)) {
+        throw new Error('config.xml : attribut version introuvable sur <widget>');
       }
+      writeFileSync(resolve(outDir, 'config.xml'), withVersion);
+      copyFileSync(resolve(root, 'tizen', 'icon.png'), resolve(outDir, 'icon.png'));
     },
   };
 }
@@ -119,6 +124,9 @@ function devGuide(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+  },
   // Chemins relatifs : un .wgt est servi depuis le dossier local de l'app, pas depuis "/".
   base: './',
   build: {
@@ -127,8 +135,6 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     modulePreload: false,
-    // hls.js (~500 kB, lecteur du navigateur) est inclus ; l'app est chargée depuis la TV, pas par le réseau.
-    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: { format: 'iife', inlineDynamicImports: true },
     },
