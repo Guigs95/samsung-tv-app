@@ -6,6 +6,7 @@ const KEYS = {
   playlist: 'iptv.playlist',
   favorites: 'iptv.favorites',
   lastChannel: 'iptv.lastChannel',
+  resumeOnStart: 'iptv.resumeOnStart',
 } as const;
 
 export interface CachedPlaylist {
@@ -71,4 +72,13 @@ export function getLastChannel(): string | undefined {
 
 export function setLastChannel(streamUrl: string): void {
   write(KEYS.lastChannel, streamUrl);
+}
+
+/** Relancer la dernière chaîne regardée au démarrage de l'app. */
+export function getResumeOnStart(): boolean {
+  return read<boolean>(KEYS.resumeOnStart) ?? false;
+}
+
+export function setResumeOnStart(enabled: boolean): void {
+  write(KEYS.resumeOnStart, enabled);
 }

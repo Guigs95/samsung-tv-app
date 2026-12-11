@@ -22,6 +22,8 @@ html, body {
   font-family: system-ui, "SamsungOne", sans-serif;
 }
 
+#app { height: 100%; }
+
 [hidden] { display: none !important; }
 
 button {
@@ -233,39 +235,6 @@ button {
   color: var(--muted);
 }
 
-/* Liste des chaînes */
-.rows {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 24px 8px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scrollbar-width: none;
-}
-
-.group-title {
-  font-size: 30px;
-  color: var(--muted);
-  margin: 32px 0 4px;
-}
-
-.group-title:first-child { margin-top: 24px; }
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  padding: 12px 32px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  text-align: left;
-  font-size: 34px;
-  flex: none;
-}
-
-.row.is-focused { transform: scale(1.02); }
-
 .row-number {
   width: 80px;
   color: var(--muted);
@@ -367,3 +336,90 @@ object.video-layer { background: transparent; }
   font-size: 72px;
   font-weight: 700;
 }
+
+/* Titres de section */
+.section-title {
+  font-size: 34px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+/* Écran Chaînes : deux colonnes virtualisées */
+.channels-header {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  margin-bottom: 40px;
+}
+
+.search-input {
+  flex: 1;
+  max-width: 900px;
+  margin-left: auto;
+}
+
+.search-input.is-focused { transform: none; }
+
+.channels-body {
+  display: flex;
+  gap: 48px;
+}
+
+.groups-column { width: 560px; flex: none; }
+.channels-column { flex: 1; }
+
+.vlist {
+  position: relative;
+  overflow: hidden;
+}
+
+.vlist-content {
+  position: relative;
+}
+
+.vlist-empty {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px;
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.vrow {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 32px;
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 32px;
+  transition: transform 120ms ease-out;
+}
+
+.group-row { height: 84px; }
+.channel-row { height: 96px; }
+
+.vrow.is-focused { transform: scale(1.02); }
+
+/* Ligne sélectionnée dans la colonne inactive : repère discret */
+.vrow.is-selected {
+  background: var(--surface-2);
+  border-color: rgb(229 72 77 / 35%);
+}
+
+.group-label,
+.row-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.group-count { color: var(--muted); }
+
+.favorite-star { color: #f5c451; }

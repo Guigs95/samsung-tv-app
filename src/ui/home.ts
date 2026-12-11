@@ -1,6 +1,7 @@
 import type { Channel, Playlist } from '../iptv/m3u';
-import { escapeHtml, html } from './dom';
+import { getFavorites } from '../iptv/store';
 import { channelLogo } from './channel-tile';
+import { escapeHtml, html } from './dom';
 import { FocusManager } from './focus';
 import type { Screen } from './screens';
 import { describePlaylist } from './settings';
@@ -22,9 +23,11 @@ export interface HomeScreen extends Screen {
 
 interface HomeOptions {
   onOpenSection(section: Section): void;
-  onSelectChannel(channel: Channel): void;
+  /** `channels` : la liste dans laquelle on zappera ensuite. */
+  onSelectChannel(channels: Channel[], index: number): void;
 }
 
+/** Accueil : menu, puis les favoris (ou à défaut les premières chaînes) en tuiles. */
 export function createHomeScreen({ onOpenSection, onSelectChannel }: HomeOptions): HomeScreen {
   const el = html(`
     <section class="screen home">
@@ -41,11 +44,16 @@ export function createHomeScreen({ onOpenSection, onSelectChannel }: HomeOptions
 
   const body = el.querySelector<HTMLElement>('[data-body]')!;
   const summary = el.querySelector<HTMLElement>('[data-summary]')!;
-  let channels: Channel[] = [];
+  let playlist: Playlist | undefined;
+  let tiles: Channel[] = [];
+  /** Clé du contenu affiché : on ne redessine (et ne perd le focus) que s'il change. */
+  let renderedKey = '';
 
-  function setPlaylist(playlist: Playlist | undefined): void {
-    channels = playlist?.channels ?? [];
+  function render(): void {
     if (!playlist) {
+      if (renderedKey === 'empty') return;
+      renderedKey = 'empty';
+      tiles = [];
       body.innerHTML = `
         <div class="empty">
           <p>Aucune playlist chargée.</p>
@@ -54,25 +62,44 @@ export function createHomeScreen({ onOpenSection, onSelectChannel }: HomeOptions
       summary.textContent = '';
       return;
     }
-    body.innerHTML = `<div class="grid">${channels
-      .slice(0, HOME_TILES)
-      .map(
-        (c) => `<button type="button" class="tile" data-focusable data-number="${c.number}">
-          ${channelLogo(c)}<span class="tile-name">${escapeHtml(c.name)}</span>
-        </button>`,
-      )
-      .join('')}</div>`;
+
+    const favorites = getFavorites();
+    const favoriteChannels = playlist.channels.filter((c) => favorites.has(c.url));
+    const showFavorites = favoriteChannels.length > 0;
+    const list = showFavorites ? favoriteChannels : playlist.channels;
+    const key = `${playlist.channels.length}|${showFavorites}|${list.slice(0, HOME_TILES).map((c) => c.url).join('|')}`;
+    if (key === renderedKey) return;
+    renderedKey = key;
+    tiles = list;
+
+    body.innerHTML = `
+      <h2 class="section-title">${showFavorites ? 'Vos favoris' : 'Chaînes'}</h2>
+      <div class="grid">${list
+        .slice(0, HOME_TILES)
+        .map(
+          (c, i) => `<button type="button" class="tile" data-focusable data-index="${i}">
+            ${channelLogo(c)}<span class="tile-name">${escapeHtml(c.name)}</span>
+          </button>`,
+        )
+        .join('')}</div>`;
     summary.textContent = describePlaylist(playlist);
   }
 
   el.addEventListener('click', (event) => {
-    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-section], [data-number]');
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-section], [data-index]');
     if (!target) return;
     if (target.dataset.section) onOpenSection(target.dataset.section as Section);
-    const channel = target.dataset.number ? channels[Number(target.dataset.number) - 1] : undefined;
-    if (channel) onSelectChannel(channel);
+    if (target.dataset.index) onSelectChannel(tiles, Number(target.dataset.index));
   });
 
-  setPlaylist(undefined);
-  return { el, focus: new FocusManager(el), setPlaylist };
+  render();
+  return {
+    el,
+    focus: new FocusManager(el),
+    onShow: render, // les favoris ont pu changer depuis un autre écran
+    setPlaylist(next) {
+      playlist = next;
+      render();
+    },
+  };
 }

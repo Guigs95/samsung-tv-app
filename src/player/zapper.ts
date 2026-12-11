@@ -6,12 +6,16 @@ const MAX_DIGITS = 5;
 export class Zapper {
   private digits = '';
 
+  private readonly count: number;
+
+  /** `numbers` : numéro de chaîne (dans la playlist) de chaque élément de la liste zappée. */
   constructor(
-    private readonly count: number,
+    private readonly numbers: readonly number[],
     private current: number,
   ) {
-    if (count <= 0) throw new Error('Aucune chaîne');
-    this.current = Math.min(Math.max(0, current), count - 1);
+    this.count = numbers.length;
+    if (this.count <= 0) throw new Error('Aucune chaîne');
+    this.current = Math.min(Math.max(0, current), this.count - 1);
   }
 
   get index(): number {
@@ -46,14 +50,15 @@ export class Zapper {
   }
 
   /**
-   * Valide le numéro saisi : renvoie l'index de la chaîne, ou undefined
-   * si le numéro n'existe pas (la chaîne courante ne change pas).
+   * Valide le numéro saisi : renvoie l'index de la chaîne portant ce numéro, ou undefined
+   * s'il n'est pas dans la liste zappée (la chaîne courante ne change pas).
    */
   commitNumber(): number | undefined {
     const number = Number(this.digits);
     this.digits = '';
-    if (!Number.isInteger(number) || number < 1 || number > this.count) return undefined;
-    this.current = number - 1;
+    const index = this.numbers.indexOf(number);
+    if (index < 0) return undefined;
+    this.current = index;
     return this.current;
   }
 }

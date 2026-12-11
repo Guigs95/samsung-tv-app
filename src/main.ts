@@ -1,13 +1,13 @@
 import './styles.css';
+import { Catalog } from './iptv/catalog';
 import { errorMessage, loadPlaylist } from './iptv/loader';
 import type { Channel, Playlist } from './iptv/m3u';
-import { getCachedPlaylist, getPlaylistUrl, setLastChannel } from './iptv/store';
+import { getCachedPlaylist, getLastChannel, getPlaylistUrl, getResumeOnStart, setLastChannel } from './iptv/store';
 import { exitApp, onKey, registerTvKeys } from './platform/keys';
-import { createChannelListScreen } from './ui/channel-list';
 import { installLogoFallback } from './ui/channel-tile';
+import { createChannelsScreen } from './ui/channels-screen';
 import { ExitDialog } from './ui/exit-dialog';
 import { createHomeScreen, type Section } from './ui/home';
-import { createPlaceholderScreen } from './ui/placeholder';
 import { createPlayerScreen } from './ui/player-screen';
 import { ScreenStack } from './ui/screens';
 import { createSettingsScreen } from './ui/settings';
@@ -18,18 +18,21 @@ const exitDialog = new ExitDialog(exitApp);
 const screens = new ScreenStack(app, () => exitDialog.open());
 
 let playlist: Playlist | undefined = getCachedPlaylist()?.playlist;
+let catalog: Catalog | undefined = playlist ? new Catalog(playlist) : undefined;
 
 function setPlaylist(next: Playlist): void {
   playlist = next;
+  catalog = new Catalog(next);
   home.setPlaylist(next);
 }
 
-function selectChannel(channel: Channel): void {
-  if (!playlist) return;
+/** Lance la lecture ; le zapping parcourt `channels` (un groupe, les favoris, une recherche…). */
+function play(channels: Channel[], index: number): void {
+  if (channels.length === 0) return;
   screens.push(
     createPlayerScreen({
-      channels: playlist.channels,
-      startIndex: channel.number - 1,
+      channels,
+      startIndex: index,
       onClose: () => screens.pop(),
       onChannelOpened: (opened) => setLastChannel(opened.url),
     }),
@@ -41,21 +44,20 @@ function openSettings(): void {
 }
 
 function openSection(section: Section): void {
-  switch (section) {
-    case 'settings':
-      openSettings();
-      break;
-    case 'channels':
-      if (playlist) screens.push(createChannelListScreen(playlist, selectChannel));
-      else openSettings();
-      break;
-    case 'favorites':
-      screens.push(createPlaceholderScreen('Favoris', 'Les favoris arrivent en phase 5.', () => screens.pop()));
-      break;
+  if (section === 'settings' || !catalog) {
+    openSettings();
+    return;
   }
+  screens.push(
+    createChannelsScreen({
+      catalog,
+      initialGroup: section === 'favorites' ? 'favorites' : 'all',
+      onPlay: play,
+    }),
+  );
 }
 
-const home = createHomeScreen({ onOpenSection: openSection, onSelectChannel: selectChannel });
+const home = createHomeScreen({ onOpenSection: openSection, onSelectChannel: play });
 home.setPlaylist(playlist);
 
 registerTvKeys();
@@ -67,10 +69,22 @@ onKey((key) => {
   screens.handleKey(key);
 });
 
+function resumeLastChannel(): void {
+  if (!playlist || !getResumeOnStart()) return;
+  const last = getLastChannel();
+  const index = playlist.channels.findIndex((c) => c.url === last);
+  if (index >= 0) play(playlist.channels, index);
+}
+
 // Une URL est connue mais rien en cache (playlist trop grosse) : on la recharge au démarrage.
 const savedUrl = getPlaylistUrl();
 if (!playlist && savedUrl) {
   loadPlaylist(savedUrl)
-    .then(({ playlist: loaded }) => setPlaylist(loaded))
+    .then(({ playlist: loaded }) => {
+      setPlaylist(loaded);
+      resumeLastChannel();
+    })
     .catch((error) => toast(errorMessage(error)));
+} else {
+  resumeLastChannel();
 }

@@ -26,7 +26,9 @@ Pour essayer sans vraie playlist, saisissez dans Réglages l'une de ces adresses
 En dev, playlists et flux passent par un proxy du serveur Vite (`/__proxy/https/hôte/chemin`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
 Dans le navigateur, seuls le HLS et le MP4 sont lisibles ; les flux MPEG-TS bruts (`.ts`) ne le sont que sur la TV.
 
-En lecture : P+/P− (Page haut/bas) ou ▲▼ changent de chaîne, les chiffres tapent un numéro, OK affiche les infos, Espace met en pause, Retour revient à la liste.
+Dans l'écran Chaînes : ◀ ▶ passent des groupes aux chaînes, P+/P− (Page haut/bas) défilent par page, rouge (`r`) ajoute ou retire un favori, ▲ en haut des groupes mène à la recherche.
+
+En lecture : P+/P− ou ▲▼ changent de chaîne dans la liste d'origine, les chiffres tapent un numéro, OK affiche les infos, rouge gère le favori, Espace met en pause, Retour revient à la liste.
 
 La télécommande se simule au clavier : flèches, Entrée, Échap ou Retour arrière = Retour, Page haut/bas = chaîne +/−, Espace = lecture/pause, `r` `g` `y` `b` = touches de couleur.
 

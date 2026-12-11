@@ -7,6 +7,8 @@ export interface Screen {
   readonly focus: FocusManager;
   /** Gestion spécifique d'une touche ; renvoie true si elle est traitée. */
   onKey?(key: Key): boolean;
+  /** Appelé chaque fois que l'écran redevient visible (empilé, ou dévoilé par un retour). */
+  onShow?(): void;
   /** Appelé quand l'écran est retiré de la pile. */
   dispose?(): void;
 }
@@ -48,6 +50,7 @@ export class ScreenStack {
     this.stack.push(screen);
     this.container.append(screen.el);
     screen.el.hidden = false;
+    screen.onShow?.();
     screen.focus.restore();
   }
 
@@ -58,6 +61,7 @@ export class ScreenStack {
     screen.el.remove();
     if (this.top) {
       this.top.el.hidden = false;
+      this.top.onShow?.();
       this.top.focus.restore();
     }
   }

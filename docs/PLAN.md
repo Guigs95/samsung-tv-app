@@ -129,13 +129,15 @@ Le bundle pèse ~600 kB à cause de hls.js, inutile sur la TV. Ce n'est pas gên
 
 ### Phase 5 — Interface des chaînes
 
-- [ ] Écran d'accueil : colonne des groupes + grille ou liste des chaînes avec logos (chargés en différé).
-- [ ] **Favoris** (touche de couleur) et groupe « Favoris » en premier.
-- [ ] **Recherche** par nom.
-- [ ] Reprise automatique de la dernière chaîne au lancement (option).
-- [ ] Performance : rendu virtualisé si la playlist dépasse ~1 000 chaînes.
+- [x] Écran **Chaînes** (`channels-screen.ts`) : colonne des groupes (Favoris, Toutes les chaînes, puis les groupes de la playlist, avec compteurs) et chaînes du groupe sélectionné. ◀ ▶ passent d'une colonne à l'autre, P+/P− défilent par page.
+- [x] **Favoris** : touche rouge sur une chaîne, dans la liste ou en lecture ; étoile dans la liste, groupe « Favoris » en premier, tuiles « Vos favoris » sur l'accueil.
+- [x] **Recherche** par nom, sans tenir compte des accents ni de l'ordre des mots : ▲ en haut des groupes, OK ouvre le clavier, un groupe « Recherche » apparaît.
+- [x] Le zapping parcourt la liste d'où l'on vient (groupe, favoris, recherche) ; un numéro tapé est cherché dans cette liste.
+- [x] Reprise automatique de la dernière chaîne au lancement (option dans Réglages, désactivée par défaut).
+- [x] Performance : listes virtualisées (`virtual-list.ts`), une vingtaine de lignes dans le DOM quelle que soit la taille de la playlist.
+- [ ] Valider la fluidité sur la TV.
 
-**Terminé quand :** une playlist de plusieurs milliers de chaînes reste fluide à la télécommande.
+**Terminé quand :** une playlist de plusieurs milliers de chaînes reste fluide à la télécommande. Mesuré dans le navigateur sur 10 000 chaînes et 200 groupes : moins de 0,1 ms par déplacement.
 
 ### Phase 6 — Guide des programmes (optionnel)
 

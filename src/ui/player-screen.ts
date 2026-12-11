@@ -1,4 +1,5 @@
 import type { Channel } from '../iptv/m3u';
+import { toggleFavorite } from '../iptv/store';
 import type { Key } from '../platform/keys';
 import { createPlayer, type Player, type PlayerState } from '../player/player';
 import { NUMBER_ENTRY_DELAY_MS, Zapper } from '../player/zapper';
@@ -34,7 +35,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
       <div class="osd" data-osd>
         <div class="osd-channel" data-channel></div>
         <div class="osd-state" data-state></div>
-        <div class="osd-hint">P+/P− ou ▲▼ : changer de chaîne · OK : infos · Retour : liste</div>
+        <div class="osd-hint">P+/P− ou ▲▼ : changer de chaîne · OK : infos · Rouge : favori · Retour : liste</div>
       </div>
     </section>
   `);
@@ -44,7 +45,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
   const stateLine = el.querySelector<HTMLElement>('[data-state]')!;
   const entry = el.querySelector<HTMLElement>('[data-entry]')!;
 
-  const zapper = new Zapper(channels.length, startIndex);
+  const zapper = new Zapper(channels.map((c) => c.number), startIndex);
   let state: PlayerState = 'idle';
   let errorMessage = '';
   let osdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -176,6 +177,12 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
         case 'Stop':
           onClose();
           return true;
+        case 'Red': {
+          const channel = channels[zapper.index];
+          const added = toggleFavorite(channel.url);
+          toast(added ? `${channel.name} ajoutée aux favoris.` : `${channel.name} retirée des favoris.`);
+          return true;
+        }
         default:
           return true; // le lecteur capte toutes les touches
       }

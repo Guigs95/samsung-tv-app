@@ -1,5 +1,6 @@
 import type { Key } from '../platform/keys';
 import { errorMessage, loadPlaylist } from '../iptv/loader';
+import { getResumeOnStart, setResumeOnStart } from '../iptv/store';
 import type { Playlist } from '../iptv/m3u';
 import { escapeHtml, html } from './dom';
 import { FocusManager } from './focus';
@@ -31,6 +32,9 @@ export function createSettingsScreen({ url, playlist, onLoaded }: SettingsOption
       </div>
       <p class="settings-status" role="status" data-status></p>
       <p class="hint">OK sur le champ ouvre le clavier. Terminé ou Entrée valide et charge la playlist.</p>
+      <div class="settings-actions">
+        <button type="button" class="button" data-focusable data-action="resume"></button>
+      </div>
     </section>
   `);
 
@@ -75,6 +79,16 @@ export function createSettingsScreen({ url, playlist, onLoaded }: SettingsOption
     input.setSelectionRange(input.value.length, input.value.length);
   });
   loadButton.addEventListener('click', () => void load());
+
+  const resumeButton = el.querySelector<HTMLButtonElement>('[data-action="resume"]')!;
+  const renderResume = () => {
+    resumeButton.textContent = `Reprendre la dernière chaîne au démarrage : ${getResumeOnStart() ? 'Oui' : 'Non'}`;
+  };
+  resumeButton.addEventListener('click', () => {
+    setResumeOnStart(!getResumeOnStart());
+    renderResume();
+  });
+  renderResume();
 
   return {
     el,
