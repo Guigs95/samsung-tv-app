@@ -88,11 +88,12 @@ Le build produit un script classique (IIFE, `<script defer>`) plutôt qu'un modu
 
 ### Phase 2 — Télécommande et navigation
 
-- [ ] `keys.ts` : enregistrer les touches avec `tizen.tvinputdevice.registerKey` (MediaPlayPause, ChannelUp/Down, ColorF0Red…, chiffres) et associer les touches clavier équivalentes pour le navigateur.
-- [ ] `focus.ts` : navigation spatiale (haut/bas/gauche/droite) entre éléments focusables, avec un focus bien visible à 3 m.
-- [ ] Gérer la touche **Retour** : fermer l'écran courant, ou demander confirmation avant de quitter (`tizen.application.getCurrentApplication().exit()`).
+- [x] `keys.ts` : enregistrer les touches avec `tizen.tvinputdevice.registerKey` (MediaPlayPause, ChannelUp/Down, ColorF0Red…, chiffres) et associer les touches clavier équivalentes pour le navigateur.
+- [x] `focus.ts` : navigation spatiale (haut/bas/gauche/droite) entre éléments `data-focusable`, avec un focus bien visible à 3 m. Préférence forte pour le voisin aligné sur la même ligne ou colonne.
+- [x] Gérer la touche **Retour** via une pile d'écrans (`screens.ts`) : fermer l'écran courant, ou, sur l'accueil, ouvrir la boîte « Quitter l'application ? » (« Annuler » par défaut).
+- [ ] Valider sur la TV (attend la phase 0).
 
-**Terminé quand :** on navigue dans une grille de test à la télécommande et au clavier.
+**Terminé quand :** on navigue dans une grille de test à la télécommande et au clavier. Validé au clavier dans le navigateur.
 
 ### Phase 3 — Playlist IPTV
 
