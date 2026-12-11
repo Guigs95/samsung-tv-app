@@ -25,7 +25,7 @@ Une application TV Samsung, installée en mode développeur (sans passer par le 
 
 **Compatibilité navigateur :** chaque année de TV embarque une version différente de Chromium (Tizen 3.0 en 2017 ≈ Chromium 47, Tizen 5.5+ ≈ Chromium 69+). La cible de build Vite (`build.target`) et le besoin éventuel de `@vitejs/plugin-legacy` dépendent donc du modèle de la TV.
 
-**TV cible : Samsung OLED 65S95C (TQ65S95CATXXC), modèle 2023 → Tizen 7.0, moteur web Chromium 94.** Les modules ES sont gérés : pas de `plugin-legacy`, `build.target: 'chrome94'`. Le profil `config.xml` vise Tizen 7.0.
+**TV cible : Samsung OLED 65S95C (TQ65S95CATXXC), modèle 2023 → Tizen 7.0, moteur web Chromium 94.** Les modules ES sont gérés : pas de `plugin-legacy`, `build.target: 'chrome94'`. `config.xml` déclare `required_version="6.0"`, compatible avec cette TV.
 
 ## Arborescence visée
 
@@ -72,14 +72,17 @@ Les outils `tizen` et `sdb` sont installés sous `~/tizen-studio/tools/` et ne s
 
 ### Phase 1 — Socle du projet
 
-- [ ] Initialiser Vite + TypeScript, ESLint, Vitest.
-- [ ] Configurer Vite avec **`base: './'`**. Sinon, les chemins absolus `/assets/...` ne se résolvent pas dans un `.wgt` et l'écran reste noir.
-- [ ] Régler `build.target: 'chrome94'` (TV 2023, Tizen 7.0). Les TV d'avant 2018 environ ne gèrent pas les modules ES et demanderaient `@vitejs/plugin-legacy` ; ce n'est pas le cas ici.
-- [ ] Ajouter `tizen/config.xml` : id d'app, privilèges `internet`, `tv.inputdevice` et `http://developer.samsung.com/privilege/avplay` (à confirmer dans la doc AVPlay), entrée `<access origin="*" subdomains="true"/>` pour autoriser les requêtes réseau, profil `tv-samsung`.
-- [ ] Faire copier dans `dist/` les fichiers Tizen à chaque build.
-- [ ] Ajouter les scripts npm : `dev`, `build`, `test`, `package` (→ `.wgt` signé), `deploy` (install + lancement sur la TV).
-- [ ] Ajouter un `.gitignore` qui exclut `*.p12`, `*.wgt`, `dist/`, `.env`, `.buildResult/`.
-- [ ] Construire une page « Hello TV » et l'installer sur la TV.
+- [x] Initialiser Vite + TypeScript + Vitest. ESLint reste à ajouter.
+- [x] Configurer Vite avec **`base: './'`**. Sinon, les chemins absolus `/assets/...` ne se résolvent pas dans un `.wgt` et l'écran reste noir.
+- [x] Régler `build.target: 'chrome94'` (TV 2023, Tizen 7.0). Les TV d'avant 2018 environ ne gèrent pas les modules ES et demanderaient `@vitejs/plugin-legacy` ; ce n'est pas le cas ici.
+- [x] Ajouter `tizen/config.xml` : id d'app, privilèges `internet`, `tv.inputdevice` et `http://developer.samsung.com/privilege/avplay` (à confirmer dans la doc AVPlay), entrée `<access origin="*" subdomains="true"/>` pour autoriser les requêtes réseau, profil `tv-samsung`.
+- [x] Faire copier dans `dist/` les fichiers Tizen à chaque build.
+- [x] Ajouter les scripts npm : `dev`, `build`, `test`, `package` (→ `.wgt` signé), `deploy` (install + lancement sur la TV).
+- [x] Ajouter un `.gitignore` qui exclut `*.p12`, `*.wgt`, `dist/`, `.env`, `.buildResult/`.
+- [x] Construire une page « Hello TV ».
+- [ ] L'installer sur la TV (attend les prérequis de la phase 0).
+
+Le build produit un script classique (IIFE, `<script defer>`) plutôt qu'un module ES : une app Tizen est servie en `file://`, où les modules peuvent être bloqués.
 
 **Terminé quand :** l'app apparaît dans la liste des apps de la TV et s'ouvre.
 

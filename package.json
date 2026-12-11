@@ -1,0 +1,24 @@
+{
+  "name": "samsung-tv-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && bash scripts/package.sh",
+    "deploy": "npm run package && bash scripts/deploy.sh"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "hls.js": "^1.7.5"
+  }
+}

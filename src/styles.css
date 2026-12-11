@@ -1,0 +1,66 @@
+/* L'app est conçue en 1920×1080. Fond transparent possible plus tard pour AVPlay. */
+:root {
+  --bg: #14181f;
+  --surface: #1e2430;
+  --text: #eef1f6;
+  --muted: #9aa3b2;
+  --accent: #e5484d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "SamsungOne", sans-serif;
+}
+
+.hello {
+  padding: 120px 160px;
+}
+
+.hello h1 {
+  font-size: 72px;
+  margin: 0 0 16px;
+}
+
+.hello p {
+  font-size: 32px;
+  color: var(--muted);
+  margin: 0 0 64px;
+}
+
+.actions {
+  display: flex;
+  gap: 32px;
+}
+
+.actions button {
+  font: inherit;
+  font-size: 36px;
+  padding: 24px 48px;
+  border-radius: 16px;
+  border: 4px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+
+/* Focus très visible : on regarde la TV à 3 mètres. */
+.actions button.is-focused {
+  border-color: var(--accent);
+  transform: scale(1.08);
+}
+
+.last-key {
+  margin-top: 64px;
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.last-key strong { color: var(--text); }
