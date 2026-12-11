@@ -1,31 +1,68 @@
 import './styles.css';
+import { errorMessage, loadPlaylist } from './iptv/loader';
+import type { Channel, Playlist } from './iptv/m3u';
+import { getCachedPlaylist, getPlaylistUrl, setLastChannel } from './iptv/store';
 import { exitApp, onKey, registerTvKeys } from './platform/keys';
+import { createChannelListScreen } from './ui/channel-list';
+import { installLogoFallback } from './ui/channel-tile';
 import { ExitDialog } from './ui/exit-dialog';
 import { createHomeScreen, type Section } from './ui/home';
 import { createPlaceholderScreen } from './ui/placeholder';
 import { ScreenStack } from './ui/screens';
+import { createSettingsScreen } from './ui/settings';
+import { toast } from './ui/toast';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
-const onTv = Boolean(window.tizen);
-
 const exitDialog = new ExitDialog(exitApp);
 const screens = new ScreenStack(app, () => exitDialog.open());
 
-const SECTION_SCREENS: Record<Section, { title: string; message: string }> = {
-  channels: { title: 'Chaînes', message: 'La liste des chaînes arrive en phase 5.' },
-  favorites: { title: 'Favoris', message: 'Les favoris arrivent en phase 5.' },
-  settings: { title: 'Réglages', message: "La saisie de l'URL de playlist arrive en phase 3." },
-};
+let playlist: Playlist | undefined = getCachedPlaylist()?.playlist;
 
-function openSection(section: Section): void {
-  const { title, message } = SECTION_SCREENS[section];
-  screens.push(createPlaceholderScreen(title, message, () => screens.pop()));
+function setPlaylist(next: Playlist): void {
+  playlist = next;
+  home.setPlaylist(next);
 }
 
+function selectChannel(channel: Channel): void {
+  setLastChannel(channel.url);
+  toast(`${channel.name} : la lecture arrive en phase 4.`);
+}
+
+function openSettings(): void {
+  screens.push(createSettingsScreen({ url: getPlaylistUrl(), playlist, onLoaded: setPlaylist }));
+}
+
+function openSection(section: Section): void {
+  switch (section) {
+    case 'settings':
+      openSettings();
+      break;
+    case 'channels':
+      if (playlist) screens.push(createChannelListScreen(playlist, selectChannel));
+      else openSettings();
+      break;
+    case 'favorites':
+      screens.push(createPlaceholderScreen('Favoris', 'Les favoris arrivent en phase 5.', () => screens.pop()));
+      break;
+  }
+}
+
+const home = createHomeScreen({ onOpenSection: openSection, onSelectChannel: selectChannel });
+home.setPlaylist(playlist);
+
 registerTvKeys();
-screens.push(createHomeScreen(openSection, onTv));
+installLogoFallback();
+screens.push(home);
 
 onKey((key) => {
   if (exitDialog.handleKey(key)) return;
   screens.handleKey(key);
 });
+
+// Une URL est connue mais rien en cache (playlist trop grosse) : on la recharge au démarrage.
+const savedUrl = getPlaylistUrl();
+if (!playlist && savedUrl) {
+  loadPlaylist(savedUrl)
+    .then(({ playlist: loaded }) => setPlaylist(loaded))
+    .catch((error) => toast(errorMessage(error)));
+}

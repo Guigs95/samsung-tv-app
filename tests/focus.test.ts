@@ -40,6 +40,19 @@ describe('findNext', () => {
     expect(findNext(from, [diagonalNear, sameRowFar], 'Right')).toBe(1);
   });
 
+  it('ne sort pas de la rangée avec gauche/droite', () => {
+    const menuButton: Rect = { left: 1400, top: 0, right: 1600, bottom: 80 };
+    const tileBelowLeft: Rect = { left: 800, top: 200, right: 1160, bottom: 380 };
+    expect(findNext(menuButton, [tileBelowLeft], 'Left')).toBe(-1);
+    expect(findNext(menuButton, [tileBelowLeft], 'Down')).toBe(0);
+  });
+
+  it('passe en diagonale avec haut/bas quand rien n\'est aligné', () => {
+    const tile: Rect = { left: 0, top: 200, right: 360, bottom: 380 };
+    const menuRight: Rect = { left: 1400, top: 0, right: 1600, bottom: 80 };
+    expect(findNext(tile, [menuRight], 'Up')).toBe(0);
+  });
+
   it('passe d\'un menu large à la grille dessous en choisissant la case alignée', () => {
     const menuButton: Rect = { left: 900, top: 0, right: 1100, bottom: 80 };
     const tiles: Rect[] = [0, 1, 2, 3].map((col) => ({

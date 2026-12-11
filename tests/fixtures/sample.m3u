@@ -1,0 +1,28 @@
+#EXTM3U url-tvg="https://epg.example.com/guide.xml"
+#EXTINF:-1 tvg-id="demo1.fr" tvg-name="Démo 1" tvg-logo="https://logos.example.com/demo1.png" group-title="Généralistes",Démo 1 HD
+https://streams.example.com/demo1/index.m3u8
+#EXTINF:-1 tvg-id="demo2.fr" group-title="Généralistes",Démo 2
+https://streams.example.com/demo2/index.m3u8
+#EXTINF:-1 tvg-id="info1.fr" tvg-logo="https://logos.example.com/info1.png" group-title="Info",Info en continu
+#EXTVLCOPT:http-user-agent=Demo
+https://streams.example.com/info1/index.m3u8
+#EXTINF:-1 group-title="Info",Info 2
+http://streams.example.com/info2.ts
+#EXTINF:-1 tvg-id="sport1.fr" group-title="Sport",Sport 1
+https://streams.example.com/sport1/index.m3u8
+#EXTINF:-1 group-title="Sport",Sport 2
+https://streams.example.com/sport2/index.m3u8
+#EXTINF:-1 group-title="Jeunesse",Dessins animés
+https://streams.example.com/kids/index.m3u8
+#EXTINF:-1 group-title="Musique",Clips
+https://streams.example.com/music/index.m3u8
+#EXTINF:-1 group-title="Cinéma",Film du soir
+https://vod.example.com/films/soir.mp4
+#EXTINF:-1 group-title="Documentaires",Nature
+https://streams.example.com/nature/index.m3u8
+#EXTINF:-1 group-title="Documentaires",Histoire
+https://streams.example.com/histoire/index.m3u8
+#EXTINF:-1 group-title="Régions",Région Ouest
+https://streams.example.com/ouest/index.m3u8
+#EXTINF:-1,Chaîne sans groupe
+https://streams.example.com/misc/index.m3u8

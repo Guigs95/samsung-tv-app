@@ -97,13 +97,17 @@ Le build produit un script classique (IIFE, `<script defer>`) plutôt qu'un modu
 
 ### Phase 3 — Playlist IPTV
 
-- [ ] `m3u.ts` : parser `#EXTM3U`, `#EXTINF` (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), les URL, les lignes vides et les encodages variés.
-- [ ] Tester le parseur avec Vitest sur des fixtures (playlists réelles anonymisées, cas tordus).
-- [ ] Écran **Réglages** : saisie de l'URL de playlist avec le clavier virtuel de la TV, rechargement, retour d'erreur lisible.
-- [ ] Ajouter un **proxy dans le serveur de dev Vite**. Dans le navigateur du Mac, la plupart des playlists et flux IPTV sont bloqués par CORS. Sur la TV, le problème ne se pose pas : l'entrée `<access>` suffit.
-- [ ] `store.ts` : mettre en cache la playlist, les favoris et la dernière chaîne regardée.
+- [x] `m3u.ts` : parser `#EXTM3U` (dont `url-tvg`), `#EXTINF` (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP`, les URL, les lignes vides, le BOM et les fins de ligne Windows. Les lignes qui ne sont pas des adresses de flux sont ignorées, ce qui fait rejeter une page HTML d'erreur.
+- [x] Tester le parseur avec Vitest sur une fixture (`tests/fixtures/sample.m3u`) et des cas tordus (virgules dans les attributs et les noms, logos non http).
+- [x] Écran **Réglages** : saisie de l'URL de playlist (OK ouvre le clavier virtuel ; Terminé/Entrée charge), retour d'erreur lisible, chaînes et groupes chargés.
+- [x] Ajouter un **proxy dans le serveur de dev Vite** (`/__proxy?url=…`). Dans le navigateur du Mac, la plupart des playlists et flux IPTV sont bloqués par CORS. Sur la TV, le problème ne se pose pas : l'entrée `<access>` suffit.
+- [x] `store.ts` : mettre en cache la playlist, les favoris et la dernière chaîne regardée. Une playlist trop grosse pour le cache est retéléchargée au lancement.
+- [x] Liste simple des chaînes par groupe (300 premières) et raccourcis sur l'accueil ; la vraie interface arrive en phase 5.
+- [ ] Tester avec une vraie playlist et sur la TV (clavier virtuel Samsung).
 
-**Terminé quand :** une playlist M3U réelle est chargée et ses chaînes listées.
+Le proxy de dev met la réponse entière en mémoire : il convient aux playlists, mais devra relayer les flux en continu pour la phase 4.
+
+**Terminé quand :** une playlist M3U réelle est chargée et ses chaînes listées. Validé dans le navigateur avec la fixture.
 
 ### Phase 4 — Lecteur
 

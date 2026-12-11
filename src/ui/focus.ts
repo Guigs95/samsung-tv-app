@@ -19,6 +19,7 @@ function gap(a1: number, a2: number, b1: number, b2: number): number {
  * Index du meilleur candidat dans la direction `dir`, ou -1 s'il n'y en a pas.
  * Score = distance dans l'axe de déplacement + pénalité forte pour le décalage
  * sur l'axe perpendiculaire : on préfère rester sur la même ligne ou colonne.
+ * Gauche/droite exigent un chevauchement vertical ; haut/bas peuvent changer de zone.
  */
 export function findNext(from: Rect, candidates: readonly Rect[], dir: Direction): number {
   const fromCx = (from.left + from.right) / 2;
@@ -59,6 +60,9 @@ export function findNext(from: Rect, candidates: readonly Rect[], dir: Direction
         centerOffset = Math.abs(cx - fromCx);
         break;
     }
+
+    // Gauche/droite restent sur la même rangée : pas de saut en diagonale vers une autre zone.
+    if ((dir === 'Left' || dir === 'Right') && secondary > 0) return;
 
     const score = Math.max(0, primary) + secondary * 8 + centerOffset * 0.1;
     if (score < bestScore) {

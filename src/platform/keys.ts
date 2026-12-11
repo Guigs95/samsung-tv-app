@@ -14,6 +14,8 @@ const TV_KEY_CODES: Record<number, Key> = {
   427: 'ChannelUp', 428: 'ChannelDown',
   10252: 'PlayPause', 415: 'Play', 19: 'Pause', 413: 'Stop',
   403: 'Red', 404: 'Green', 405: 'Yellow', 406: 'Blue',
+  // Clavier virtuel (IME) de la TV : « Terminé » et « Annuler ».
+  65376: 'Enter', 65385: 'Back',
   48: 'Digit0', 49: 'Digit1', 50: 'Digit2', 51: 'Digit3', 52: 'Digit4',
   53: 'Digit5', 54: 'Digit6', 55: 'Digit7', 56: 'Digit8', 57: 'Digit9',
 };
@@ -48,10 +50,26 @@ export function registerTvKeys(): void {
   }
 }
 
+/** Touches que l'app traite même pendant la saisie dans un champ texte. */
+const EDITING_KEYS: ReadonlySet<Key> = new Set(['Enter', 'Back', 'Up', 'Down']);
+
+function isTextField(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+}
+
+/**
+ * Pendant la saisie, les lettres, chiffres, espace, flèches gauche/droite et Retour arrière
+ * doivent aller au champ : seules Entrée, Échap/Retour et haut/bas restent à l'app.
+ */
+export function shouldHandleWhileEditing(key: Key, event: Pick<KeyboardEvent, 'key'>): boolean {
+  return EDITING_KEYS.has(key) && event.key !== 'Backspace';
+}
+
 export function onKey(handler: (key: Key, event: KeyboardEvent) => void): () => void {
   const listener = (event: KeyboardEvent) => {
     const key = toKey(event);
     if (!key) return;
+    if (isTextField(event.target) && !shouldHandleWhileEditing(key, event)) return;
     event.preventDefault();
     handler(key, event);
   };

@@ -1,7 +1,9 @@
-import type { Key } from '../platform/keys';
-import { html } from './dom';
+import type { Channel, Playlist } from '../iptv/m3u';
+import { escapeHtml, html } from './dom';
+import { channelLogo } from './channel-tile';
 import { FocusManager } from './focus';
 import type { Screen } from './screens';
+import { describePlaylist } from './settings';
 
 export type Section = 'channels' | 'favorites' | 'settings';
 
@@ -11,15 +13,19 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: 'settings', label: 'Réglages' },
 ];
 
-/** Grille de test de la phase 2, remplacée par la vraie liste en phase 5. */
-const TEST_TILES = 12;
+/** Nombre de chaînes en raccourci sur l'accueil. */
+const HOME_TILES = 12;
 
-/** Écran d'accueil : menu en haut, grille de chaînes de test dessous. */
-export function createHomeScreen(onOpenSection: (section: Section) => void, onTv: boolean): Screen {
-  const tiles = Array.from({ length: TEST_TILES }, (_, i) => i + 1)
-    .map((n) => `<button type="button" class="tile" data-focusable data-tile="${n}">Chaîne ${n}</button>`)
-    .join('');
+export interface HomeScreen extends Screen {
+  setPlaylist(playlist: Playlist | undefined): void;
+}
 
+interface HomeOptions {
+  onOpenSection(section: Section): void;
+  onSelectChannel(channel: Channel): void;
+}
+
+export function createHomeScreen({ onOpenSection, onSelectChannel }: HomeOptions): HomeScreen {
   const el = html(`
     <section class="screen home">
       <header class="home-header">
@@ -28,29 +34,45 @@ export function createHomeScreen(onOpenSection: (section: Section) => void, onTv
           ${SECTIONS.map((s) => `<button type="button" class="button" data-focusable data-section="${s.id}">${s.label}</button>`).join('')}
         </nav>
       </header>
-      <div class="grid">${tiles}</div>
-      <footer class="status">
-        <span>${onTv ? 'TV Samsung' : 'Navigateur : flèches, Entrée, Échap = Retour'}</span>
-        <span>Dernière touche : <strong data-last-key>—</strong></span>
-      </footer>
+      <div class="home-body" data-body></div>
+      <footer class="status" data-summary></footer>
     </section>
   `);
 
-  const lastKey = el.querySelector<HTMLElement>('[data-last-key]')!;
+  const body = el.querySelector<HTMLElement>('[data-body]')!;
+  const summary = el.querySelector<HTMLElement>('[data-summary]')!;
+  let channels: Channel[] = [];
+
+  function setPlaylist(playlist: Playlist | undefined): void {
+    channels = playlist?.channels ?? [];
+    if (!playlist) {
+      body.innerHTML = `
+        <div class="empty">
+          <p>Aucune playlist chargée.</p>
+          <button type="button" class="button" data-focusable data-section="settings">Ajouter une playlist</button>
+        </div>`;
+      summary.textContent = '';
+      return;
+    }
+    body.innerHTML = `<div class="grid">${channels
+      .slice(0, HOME_TILES)
+      .map(
+        (c) => `<button type="button" class="tile" data-focusable data-number="${c.number}">
+          ${channelLogo(c)}<span class="tile-name">${escapeHtml(c.name)}</span>
+        </button>`,
+      )
+      .join('')}</div>`;
+    summary.textContent = describePlaylist(playlist);
+  }
 
   el.addEventListener('click', (event) => {
-    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-section], [data-tile]');
+    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-section], [data-number]');
     if (!target) return;
     if (target.dataset.section) onOpenSection(target.dataset.section as Section);
-    if (target.dataset.tile) lastKey.textContent = `OK sur la chaîne ${target.dataset.tile}`;
+    const channel = target.dataset.number ? channels[Number(target.dataset.number) - 1] : undefined;
+    if (channel) onSelectChannel(channel);
   });
 
-  return {
-    el,
-    focus: new FocusManager(el),
-    onKey(key: Key) {
-      if (key !== 'Enter') lastKey.textContent = key;
-      return false; // laisse la pile gérer flèches, OK et Retour
-    },
-  };
+  setPlaylist(undefined);
+  return { el, focus: new FocusManager(el), setPlaylist };
 }

@@ -18,6 +18,9 @@ npm install
 npm run dev
 ```
 
+Pour essayer sans vraie playlist, saisissez dans Réglages l'adresse `http://localhost:5173/tests/fixtures/sample.m3u` (chaînes fictives).
+En dev, les playlists passent par un proxy du serveur Vite (`/__proxy?url=…`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
+
 La télécommande se simule au clavier : flèches, Entrée, Échap ou Retour arrière = Retour, Page haut/bas = chaîne +/−, Espace = lecture/pause, `r` `g` `y` `b` = touches de couleur.
 
 ## Installer sur la TV

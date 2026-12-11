@@ -36,6 +36,37 @@ function classicScript(): Plugin {
   };
 }
 
+// Proxy du serveur de dev : /__proxy?url=<adresse> relaie la requête côté Node, sans contrainte CORS.
+// Le navigateur du Mac peut ainsi charger des playlists qui refusent les requêtes cross-origin.
+// N'existe qu'en dev (npm run dev) : sur la TV, l'app accède directement au réseau.
+function devCorsProxy(): Plugin {
+  return {
+    name: 'dev-cors-proxy',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__proxy', async (req, res) => {
+        const target = new URL(req.url ?? '', 'http://localhost').searchParams.get('url');
+        if (!target || !/^https?:\/\//i.test(target)) {
+          res.statusCode = 400;
+          res.end('Paramètre url manquant ou invalide');
+          return;
+        }
+        try {
+          const upstream = await fetch(target, { redirect: 'follow' });
+          res.statusCode = upstream.status;
+          const type = upstream.headers.get('content-type');
+          if (type) res.setHeader('content-type', type);
+          res.setHeader('access-control-allow-origin', '*');
+          res.end(Buffer.from(await upstream.arrayBuffer()));
+        } catch (error) {
+          res.statusCode = 502;
+          res.end(`Proxy : ${String(error)}`);
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Chemins relatifs : un .wgt est servi depuis le dossier local de l'app, pas depuis "/".
   base: './',
@@ -49,7 +80,7 @@ export default defineConfig({
       output: { format: 'iife', inlineDynamicImports: true },
     },
   },
-  plugins: [copyTizenFiles(), classicScript()],
+  plugins: [copyTizenFiles(), classicScript(), devCorsProxy()],
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
