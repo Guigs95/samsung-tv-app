@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>IPTV Player</title>
+    <!-- API Samsung (webapis.avplay…). Fournie par la TV ; absente dans le navigateur.
+         Script classique, non bundlé par Vite : il doit rester tel quel dans dist/. -->
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+  </head>
+  <body>
+    <!-- Écran de démarrage : visible tout de suite, retiré par main.ts une fois l'app prête. -->
+    <div id="splash">
+      <svg viewBox="0 0 100 100" width="160" height="160" aria-hidden="true">
+        <polygon points="34,22 82,50 34,78" fill="#e5484d" />
+      </svg>
+      <p>IPTV Player</p>
+    </div>
+    <style>
+      #splash {
+        position: fixed; inset: 0; z-index: 10;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+        background: #14181f; color: #eef1f6; font: 600 48px system-ui, sans-serif;
+        transition: opacity 300ms ease-out;
+      }
+      #splash p { margin: 0; }
+      #splash.is-hidden { opacity: 0; }
+    </style>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

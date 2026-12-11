@@ -1,0 +1,494 @@
+/* L'app est conçue en 1920×1080. */
+:root {
+  --bg: #14181f;
+  --surface: #1e2430;
+  --surface-2: #2a3242;
+  --text: #eef1f6;
+  --muted: #9aa3b2;
+  --accent: #e5484d;
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "SamsungOne", sans-serif;
+}
+
+#app { height: 100%; }
+
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 4px solid transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Focus très visible : on regarde la TV à 3 mètres. */
+.is-focused {
+  border-color: var(--accent) !important;
+  transform: scale(1.06);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+.button,
+.tile {
+  transition: transform 120ms ease-out;
+}
+
+.button {
+  font-size: 34px;
+  padding: 20px 44px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.screen {
+  height: 100%;
+  padding: 80px 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen h1 {
+  font-size: 64px;
+  margin: 0;
+}
+
+/* Accueil */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 64px;
+}
+
+.menu {
+  display: flex;
+  gap: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  flex: 1;
+  align-content: start;
+}
+
+.tile {
+  height: 200px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.status strong { color: var(--text); }
+
+/* Écrans provisoires */
+.placeholder p {
+  font-size: 36px;
+  color: var(--muted);
+  margin: 24px 0 64px;
+}
+
+.placeholder .button { align-self: flex-start; }
+
+/* Boîte de dialogue */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 65%);
+}
+
+.dialog {
+  min-width: 800px;
+  padding: 64px;
+  border-radius: 24px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.dialog h2 {
+  font-size: 48px;
+  margin: 0 0 48px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+
+.dialog-actions button {
+  font-size: 34px;
+  padding: 20px 56px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+/* Logos de chaînes */
+.logo {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 72px;
+  flex: none;
+}
+
+.logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logo-fallback {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* Accueil */
+.home-body { flex: 1; }
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 30px;
+}
+
+.tile-name {
+  max-width: 100%;
+  padding: 0 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.empty p {
+  font-size: 40px;
+  color: var(--muted);
+  margin: 80px 0 40px;
+}
+
+/* Réglages */
+.field-label {
+  font-size: 32px;
+  color: var(--muted);
+  margin: 56px 0 16px;
+}
+
+.input {
+  font: inherit;
+  font-size: 36px;
+  width: 100%;
+  padding: 20px 28px;
+  border-radius: var(--radius);
+  border: 4px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+
+.input:focus { background: var(--surface-2); }
+
+.settings-actions { margin-top: 40px; }
+
+.settings-status {
+  font-size: 32px;
+  min-height: 48px;
+  margin: 40px 0 0;
+}
+
+.settings-status[data-kind="error"] { color: #ff8b8f; }
+.settings-status[data-kind="success"] { color: #7ee2a8; }
+
+.hint {
+  font-size: 26px;
+  color: var(--muted);
+}
+
+.row-number {
+  width: 80px;
+  color: var(--muted);
+}
+
+/* Message temporaire */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  padding: 24px 48px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 32px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+}
+
+/* Lecture plein écran.
+   Sur la TV, AVPlay dessine la vidéo DERRIÈRE la page : tout doit être transparent pendant la lecture. */
+html.is-playing,
+html.is-playing body {
+  background: transparent;
+}
+
+.player-screen {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000; /* <video> du navigateur ; l'<object> AVPlay reste transparent */
+}
+
+object.video-layer { background: transparent; }
+
+.osd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 120px 120px 64px;
+  background: linear-gradient(to top, rgb(0 0 0 / 85%), rgb(0 0 0 / 0%));
+}
+
+.osd-channel {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.osd-number {
+  font-size: 56px;
+  font-weight: 700;
+  min-width: 100px;
+}
+
+.osd-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.osd-name {
+  font-size: 52px;
+  font-weight: 600;
+}
+
+.osd-group {
+  font-size: 30px;
+  color: var(--muted);
+}
+
+.osd-state {
+  min-height: 44px;
+  margin-top: 24px;
+  font-size: 34px;
+}
+
+.osd-state[data-kind="error"] { color: #ff8b8f; }
+
+.osd-hint {
+  margin-top: 16px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.number-entry {
+  position: absolute;
+  top: 64px;
+  right: 96px;
+  padding: 16px 40px;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 75%);
+  font-size: 72px;
+  font-weight: 700;
+}
+
+/* Titres de section */
+.section-title {
+  font-size: 34px;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+
+/* Écran Chaînes : deux colonnes virtualisées */
+.channels-header {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  margin-bottom: 40px;
+}
+
+.search-input {
+  flex: 1;
+  max-width: 900px;
+  margin-left: auto;
+}
+
+.search-input.is-focused { transform: none; }
+
+.channels-body {
+  display: flex;
+  gap: 48px;
+}
+
+.groups-column { width: 560px; flex: none; }
+.channels-column { flex: 1; }
+
+.vlist {
+  position: relative;
+  overflow: hidden;
+}
+
+.vlist-content {
+  position: relative;
+}
+
+.vlist-empty {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px;
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.vrow {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 32px;
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 32px;
+  transition: transform 120ms ease-out;
+}
+
+.group-row { height: 84px; }
+.channel-row { height: 96px; }
+
+.vrow.is-focused { transform: scale(1.02); }
+
+/* Ligne sélectionnée dans la colonne inactive : repère discret */
+.vrow.is-selected {
+  background: var(--surface-2);
+  border-color: rgb(229 72 77 / 35%);
+}
+
+.group-label,
+.row-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.group-count { color: var(--muted); }
+
+.favorite-star { color: #f5c451; }
+
+/* Réglages : champ et bouton sur une ligne */
+.field-row {
+  display: flex;
+  gap: 24px;
+}
+
+.field-row .input { flex: 1; }
+.field-row .button { flex: none; }
+
+.settings .field-label { margin-top: 32px; }
+.settings .settings-status { margin-top: 16px; min-height: 40px; font-size: 28px; }
+
+/* Guide : programme en cours dans la liste */
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.row-programme {
+  font-size: 24px;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Guide : bandeau de lecture */
+.osd-programme {
+  max-width: 1400px;
+  margin-top: 28px;
+}
+
+.programme-now {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+}
+
+.programme-title { font-size: 38px; font-weight: 600; }
+.programme-time { font-size: 28px; color: var(--muted); }
+
+.programme-progress {
+  height: 8px;
+  margin: 16px 0;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 20%);
+  overflow: hidden;
+}
+
+.programme-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.programme-desc {
+  margin: 0 0 12px;
+  font-size: 26px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.programme-next { font-size: 28px; color: var(--muted); }

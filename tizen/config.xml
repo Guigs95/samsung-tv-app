@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Manifeste Tizen, copié dans dist/ au build. "version" y est remplacée par celle de package.json. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/Guigs95/samsung-tv-app" version="1.0.0" viewmodes="maximized">
+  <!-- Autorise les requêtes vers n'importe quel domaine (playlists, flux, logos). -->
+  <access origin="*" subdomains="true"/>
+  <!-- package : exactement 10 caractères alphanumériques. -->
+  <tizen:application id="Gtv7Iptv01.IptvPlayer" package="Gtv7Iptv01" required_version="6.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+  <icon src="icon.png"/>
+  <name>IPTV Player</name>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/avplay"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                 encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
