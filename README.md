@@ -23,7 +23,9 @@ Pour essayer sans vraie playlist, saisissez dans Réglages l'une de ces adresses
 - `http://localhost:5173/tests/fixtures/sample.m3u` : 13 chaînes fictives, pour tester la navigation ;
 - `http://localhost:5173/tests/fixtures/test-streams.m3u` : flux HLS de test publics, pour tester la lecture et les erreurs.
 
-En dev, playlists et flux passent par un proxy du serveur Vite (`/__proxy/https/hôte/chemin`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
+Pour le guide des programmes, saisissez dans Réglages `http://localhost:5173/__dev/guide.xml` : un guide de démonstration pour la playlist d'exemple, généré autour de l'heure actuelle.
+
+En dev, playlists, guides et flux passent par un proxy du serveur Vite (`/__proxy/https/hôte/chemin`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
 Dans le navigateur, seuls le HLS et le MP4 sont lisibles ; les flux MPEG-TS bruts (`.ts`) ne le sont que sur la TV.
 
 Dans l'écran Chaînes : ◀ ▶ passent des groupes aux chaînes, P+/P− (Page haut/bas) défilent par page, rouge (`r`) ajoute ou retire un favori, ▲ en haut des groupes mène à la recherche.

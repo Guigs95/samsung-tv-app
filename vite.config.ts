@@ -85,6 +85,39 @@ function devCorsProxy(): Plugin {
   };
 }
 
+// Guide XMLTV de démonstration pour les chaînes de tests/fixtures/sample.m3u, généré autour de
+// l'heure courante : /__dev/guide.xml. N'existe qu'en dev.
+function devGuide(): Plugin {
+  const channels = ['demo1.fr', 'demo2.fr', 'info1.fr', 'sport1.fr'];
+  const titles = ['Le journal', 'Magazine', 'Documentaire', 'Série', 'Film du soir', 'Débat'];
+  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:T]/g, '').slice(0, 14) + ' +0000';
+  return {
+    name: 'dev-guide',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/guide.xml', (_req, res) => {
+        const hour = 3_600_000;
+        const start = Math.floor(Date.now() / hour) * hour - 2 * hour;
+        const parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv>'];
+        channels.forEach((id) => parts.push(`<channel id="${id}"><display-name>${id}</display-name></channel>`));
+        channels.forEach((id, c) => {
+          for (let i = 0; i < 12; i++) {
+            const begin = start + i * hour;
+            parts.push(
+              `<programme start="${stamp(begin)}" stop="${stamp(begin + hour)}" channel="${id}">` +
+                `<title>${titles[(i + c) % titles.length]} ${i + 1}</title>` +
+                `<desc>Programme de démonstration n° ${i + 1} de ${id}.</desc></programme>`,
+            );
+          }
+        });
+        parts.push('</tv>');
+        res.setHeader('content-type', 'application/xml; charset=utf-8');
+        res.end(parts.join('\n'));
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // Chemins relatifs : un .wgt est servi depuis le dossier local de l'app, pas depuis "/".
   base: './',
@@ -100,7 +133,7 @@ export default defineConfig({
       output: { format: 'iife', inlineDynamicImports: true },
     },
   },
-  plugins: [copyTizenFiles(), classicScript(), devCorsProxy()],
+  plugins: [copyTizenFiles(), classicScript(), devCorsProxy(), devGuide()],
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],

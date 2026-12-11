@@ -1,3 +1,5 @@
+import { formatTime } from '../epg/format';
+import { getGuide, onGuideChange } from '../epg/state';
 import { Catalog, type GroupEntry, type GroupId } from '../iptv/catalog';
 import type { Channel } from '../iptv/m3u';
 import { getFavorites, toggleFavorite } from '../iptv/store';
@@ -71,10 +73,14 @@ export function createChannelsScreen({ catalog, initialGroup = 'all', onPlay }: 
     renderItem(index) {
       const channel = channels[index];
       const star = favorites.has(channel.url) ? '<span class="favorite-star" aria-label="Favori">★</span>' : '';
+      const current = getGuide()?.nowNext(channel).current;
+      const programme = current
+        ? `<span class="row-programme">${formatTime(current.start)} · ${escapeHtml(current.title)}</span>`
+        : '';
       return html(`<div class="vrow channel-row">
         <span class="row-number">${channel.number}</span>
         ${channelLogo(channel)}
-        <span class="row-name">${escapeHtml(channel.name)}</span>${star}
+        <span class="row-text"><span class="row-name">${escapeHtml(channel.name)}</span>${programme}</span>${star}
       </div>`);
     },
   });
@@ -215,6 +221,9 @@ export function createChannelsScreen({ catalog, initialGroup = 'all', onPlay }: 
     }
   }
 
+  // Le guide arrive souvent après l'ouverture de l'écran : on redessine les lignes visibles.
+  const stopGuideUpdates = onGuideChange(() => channelList.refresh());
+
   loadGroups(initialGroup);
   setArea(initialGroup === 'favorites' && channels.length > 0 ? 'channels' : 'groups');
 
@@ -227,6 +236,8 @@ export function createChannelsScreen({ catalog, initialGroup = 'all', onPlay }: 
       return handleChannelKey(key);
     },
     onShow() {
+      // Les programmes en cours ont pu changer pendant la lecture.
+      channelList.refresh();
       // Les favoris ont pu changer pendant la lecture (touche rouge).
       const latest = getFavorites();
       if ([...latest].join('\n') === [...favorites].join('\n')) return;
@@ -239,6 +250,7 @@ export function createChannelsScreen({ catalog, initialGroup = 'all', onPlay }: 
       if (area === 'channels' && channels.length === 0) setArea('groups');
     },
     dispose() {
+      stopGuideUpdates();
       clearTimeout(searchTimer);
       search.blur();
     },

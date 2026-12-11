@@ -1,4 +1,5 @@
 // Persistance locale (localStorage) : URL de playlist, playlist en cache, favoris, dernière chaîne.
+import type { SerializedGuide } from '../epg/guide';
 import type { Playlist } from './m3u';
 
 const KEYS = {
@@ -7,6 +8,8 @@ const KEYS = {
   favorites: 'iptv.favorites',
   lastChannel: 'iptv.lastChannel',
   resumeOnStart: 'iptv.resumeOnStart',
+  epgUrl: 'iptv.epgUrl',
+  epg: 'iptv.epg',
 } as const;
 
 export interface CachedPlaylist {
@@ -81,4 +84,28 @@ export function getResumeOnStart(): boolean {
 
 export function setResumeOnStart(enabled: boolean): void {
   write(KEYS.resumeOnStart, enabled);
+}
+
+/** Adresse du guide saisie dans Réglages (sinon, celle déclarée par la playlist). */
+export function getEpgUrl(): string | undefined {
+  return read<string>(KEYS.epgUrl) || undefined;
+}
+
+export function setEpgUrl(url: string): void {
+  write(KEYS.epgUrl, url);
+}
+
+export interface CachedGuide {
+  url: string;
+  loadedAt: number;
+  guide: SerializedGuide;
+}
+
+export function getCachedGuide(): CachedGuide | undefined {
+  return read<CachedGuide>(KEYS.epg);
+}
+
+/** Renvoie false si le guide est trop gros pour le stockage local. */
+export function cacheGuide(cached: CachedGuide): boolean {
+  return write(KEYS.epg, cached);
 }

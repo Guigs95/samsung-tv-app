@@ -1,8 +1,12 @@
 import './styles.css';
+import { refreshGuide, restoreGuide } from './epg/service';
+import { getGuide } from './epg/state';
 import { Catalog } from './iptv/catalog';
 import { errorMessage, loadPlaylist } from './iptv/loader';
 import type { Channel, Playlist } from './iptv/m3u';
-import { getCachedPlaylist, getLastChannel, getPlaylistUrl, getResumeOnStart, setLastChannel } from './iptv/store';
+import {
+  getCachedPlaylist, getEpgUrl, getLastChannel, getPlaylistUrl, getResumeOnStart, setLastChannel,
+} from './iptv/store';
 import { exitApp, onKey, registerTvKeys } from './platform/keys';
 import { installLogoFallback } from './ui/channel-tile';
 import { createChannelsScreen } from './ui/channels-screen';
@@ -24,6 +28,22 @@ function setPlaylist(next: Playlist): void {
   playlist = next;
   catalog = new Catalog(next);
   home.setPlaylist(next);
+  // Nouvelle playlist : le guide doit être refait pour ses chaînes.
+  updateGuideInBackground(true);
+}
+
+/** Adresse du guide : celle des Réglages, sinon celle déclarée dans l'en-tête de la playlist. */
+function guideUrl(): string | undefined {
+  return getEpgUrl() ?? playlist?.epgUrl;
+}
+
+/** Charge le guide sans déranger l'utilisateur : en cas d'échec, l'app fonctionne sans. */
+function updateGuideInBackground(force: boolean): void {
+  const url = guideUrl();
+  if (!url || !playlist) return;
+  const fresh = !force && restoreGuide(url);
+  if (fresh) return;
+  refreshGuide(url, playlist.channels).catch((error) => console.warn('Guide des programmes :', error));
 }
 
 /** Lance la lecture ; le zapping parcourt `channels` (un groupe, les favoris, une recherche…). */
@@ -40,7 +60,16 @@ function play(channels: Channel[], index: number): void {
 }
 
 function openSettings(): void {
-  screens.push(createSettingsScreen({ url: getPlaylistUrl(), playlist, onLoaded: setPlaylist }));
+  screens.push(
+    createSettingsScreen({
+      url: getPlaylistUrl(),
+      playlist,
+      onLoaded: setPlaylist,
+      epgUrl: getEpgUrl(),
+      guide: getGuide(),
+      onLoadGuide: (url) => refreshGuide(url, playlist?.channels ?? []),
+    }),
+  );
 }
 
 function openSection(section: Section): void {
@@ -86,5 +115,6 @@ if (!playlist && savedUrl) {
     })
     .catch((error) => toast(errorMessage(error)));
 } else {
+  updateGuideInBackground(false);
   resumeLastChannel();
 }

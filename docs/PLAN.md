@@ -139,11 +139,15 @@ Le bundle pèse ~600 kB à cause de hls.js, inutile sur la TV. Ce n'est pas gên
 
 **Terminé quand :** une playlist de plusieurs milliers de chaînes reste fluide à la télécommande. Mesuré dans le navigateur sur 10 000 chaînes et 200 groupes : moins de 0,1 ms par déplacement.
 
-### Phase 6 — Guide des programmes (optionnel)
+### Phase 6 — Guide des programmes
 
-- [ ] Charger un **EPG XMLTV** (URL dans les réglages) et le relier aux chaînes via `tvg-id`.
-- [ ] Afficher le programme en cours et le suivant dans l'OSD et dans la liste.
-- [ ] Mettre l'EPG en cache, avec un parsing léger (les fichiers XMLTV peuvent être lourds).
+- [x] Charger un **EPG XMLTV** : adresse saisie dans Réglages, sinon celle déclarée par la playlist (`url-tvg`). Fichiers `.xml` ou compressés `.xml.gz` (gzip détecté aux premiers octets).
+- [x] Lecture **en flux** (`src/epg/xmltv.ts`) : le fichier est traité morceau par morceau, sans DOM ni texte complet en mémoire. Seuls sont gardés les programmes des chaînes de la playlist, de −2 h à +24 h.
+- [x] Rapprochement des chaînes par `tvg-id`, sinon par nom (sans accents, ponctuation ni mention HD/FHD/4K).
+- [x] Programme en cours sous chaque chaîne de la liste ; dans le bandeau de lecture : titre, horaires, barre d'avancement, résumé et programme suivant.
+- [x] Cache local du guide, rechargé en arrière-plan au-delà de 6 h ou quand la playlist change. En cas d'échec en arrière-plan, l'app fonctionne sans guide.
+- [x] Guide de démonstration en dev : `http://localhost:5173/__dev/guide.xml`, généré autour de l'heure actuelle pour la playlist d'exemple.
+- [ ] Tester avec un vrai guide volumineux sur la TV (temps de chargement, mémoire, taille du cache).
 
 ### Phase 7 — Finitions et livraison
 

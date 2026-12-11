@@ -1,3 +1,5 @@
+import { formatRange, formatTime, progress } from '../epg/format';
+import { getGuide, onGuideChange } from '../epg/state';
 import type { Channel } from '../iptv/m3u';
 import { toggleFavorite } from '../iptv/store';
 import type { Key } from '../platform/keys';
@@ -34,6 +36,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
       <div class="number-entry" data-entry hidden></div>
       <div class="osd" data-osd>
         <div class="osd-channel" data-channel></div>
+        <div class="osd-programme" data-programme></div>
         <div class="osd-state" data-state></div>
         <div class="osd-hint">P+/P− ou ▲▼ : changer de chaîne · OK : infos · Rouge : favori · Retour : liste</div>
       </div>
@@ -42,6 +45,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
 
   const osd = el.querySelector<HTMLElement>('[data-osd]')!;
   const channelInfo = el.querySelector<HTMLElement>('[data-channel]')!;
+  const programmeInfo = el.querySelector<HTMLElement>('[data-programme]')!;
   const stateLine = el.querySelector<HTMLElement>('[data-state]')!;
   const entry = el.querySelector<HTMLElement>('[data-entry]')!;
 
@@ -76,6 +80,27 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
       </span>`;
   }
 
+  /** Programme en cours (titre, horaires, avancement) et suivant, si le guide les connaît. */
+  function renderProgramme(): void {
+    const { current, next } = getGuide()?.nowNext(channels[zapper.index]) ?? {};
+    if (!current && !next) {
+      programmeInfo.innerHTML = '';
+      return;
+    }
+    const now = current
+      ? `<div class="programme-now">
+          <span class="programme-title">${escapeHtml(current.title)}</span>
+          <span class="programme-time">${formatRange(current)}</span>
+        </div>
+        <div class="programme-progress"><span style="width:${(progress(current) * 100).toFixed(1)}%"></span></div>
+        ${current.desc ? `<p class="programme-desc">${escapeHtml(current.desc)}</p>` : ''}`
+      : '';
+    const after = next
+      ? `<div class="programme-next">À suivre · ${formatTime(next.start)} · ${escapeHtml(next.title)}</div>`
+      : '';
+    programmeInfo.innerHTML = now + after;
+  }
+
   function renderState(): void {
     const label = state === 'error' ? errorMessage || 'Lecture impossible.' : STATE_LABELS[state] ?? '';
     stateLine.textContent = label;
@@ -86,6 +111,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
   }
 
   function showOsd(autoHide: boolean): void {
+    if (osd.hidden) renderProgramme(); // met à jour l'avancement à chaque affichage
     osd.hidden = false;
     clearTimeout(osdTimer);
     if (autoHide) osdTimer = setTimeout(() => (osd.hidden = true), OSD_DURATION_MS);
@@ -102,6 +128,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
   /** Change de chaîne : bandeau tout de suite, flux après un court délai. */
   function zapTo(): void {
     renderChannel();
+    renderProgramme();
     state = 'loading';
     errorMessage = '';
     renderState();
@@ -134,9 +161,11 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
     void playerReady.then((player) => (document.hidden ? player.suspend() : player.resume()));
   }
 
+  const stopGuideUpdates = onGuideChange(renderProgramme);
   document.documentElement.classList.add('is-playing');
   document.addEventListener('visibilitychange', onVisibilityChange);
   renderChannel();
+  renderProgramme();
   void openCurrent();
 
   return {
@@ -189,6 +218,7 @@ export function createPlayerScreen({ channels, startIndex, onClose, onChannelOpe
     },
     dispose() {
       disposed = true;
+      stopGuideUpdates();
       clearTimeout(osdTimer);
       clearTimeout(zapTimer);
       clearTimeout(entryTimer);
