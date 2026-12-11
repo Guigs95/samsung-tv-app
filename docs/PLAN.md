@@ -111,17 +111,21 @@ Le proxy de dev met la réponse entière en mémoire : il convient aux playlists
 
 ### Phase 4 — Lecteur
 
-- [ ] Interface `Player` : `open(url)`, `play()`, `pause()`, `stop()`, `onBuffering`, `onError`, `setDisplayRect`.
-- [ ] `avplay.ts` : implémentation TV (prepareAsync, plein écran, `suspend`/`restore` quand l'app passe en arrière-plan). Trois points obligatoires, sinon on obtient le son sans l'image, ou `webapis` est indéfini :
-  - `index.html` charge `<script src="$WEBAPIS/webapis/webapis.js"></script>`, et cette ligne doit traverser le build Vite intacte ;
+- [x] Interface `Player` (`src/player/player.ts`) : `open(url)`, `togglePause()`, `stop()`, `suspend()`/`resume()`, `destroy()`, événements d'état et d'erreur. Le lecteur est choisi selon la plateforme.
+- [x] `avplay.ts` : implémentation TV (prepareAsync, plein écran en letterbox, `suspend`/`restore` quand l'app passe en arrière-plan, chargement en retard ignoré). Les trois points obligatoires sont en place :
+  - `index.html` charge `<script src="$WEBAPIS/webapis/webapis.js"></script>`, et cette ligne traverse le build Vite intacte ;
   - la vidéo s'affiche dans un élément `<object type="application/avplayer">` ;
-  - le plan vidéo est **derrière** la page web : `html`, `body` et les conteneurs doivent être transparents pendant la lecture.
-- [ ] `html5.ts` : implémentation navigateur avec `hls.js` pour développer sur le Mac.
-- [ ] Zapping avec **P+/P-** et haut/bas en plein écran, saisie directe d'un numéro de chaîne.
-- [ ] Bandeau d'infos (OSD) : nom, logo, groupe, état du chargement ; il se masque tout seul.
-- [ ] Gestion des erreurs : flux mort, timeout, format non supporté → message, puis retour à la liste.
+  - le plan vidéo est **derrière** la page web : `html`, `body` et l'écran de lecture deviennent transparents (classe `is-playing`).
+- [x] `html5.ts` : implémentation navigateur avec `hls.js` (HLS) et `<video>` (MP4). Les flux MPEG-TS bruts affichent « lisible sur la TV uniquement ».
+- [x] Proxy de dev en flux continu, sous la forme `/__proxy/https/hôte/chemin`, pour que les adresses relatives des playlists HLS restent derrière le proxy.
+- [x] Zapping avec **P+/P-** et haut/bas en plein écran (le flux ne s'ouvre qu'à la chaîne où l'on s'arrête), saisie directe d'un numéro de chaîne.
+- [x] Bandeau d'infos (OSD) : numéro, logo, nom, groupe, état du chargement ; il se masque tout seul pendant la lecture, OK l'affiche ou le masque.
+- [x] Gestion des erreurs : flux mort, format non supporté → message dans le bandeau ; on peut zapper ou revenir avec Retour.
+- [ ] Valider sur la TV : AVPlay, HLS et MPEG-TS réels, mise en veille et reprise.
 
-**Terminé quand :** on zappe entre plusieurs chaînes HLS et TS sur la TV sans plantage.
+Le bundle pèse ~600 kB à cause de hls.js, inutile sur la TV. Ce n'est pas gênant (l'app est stockée sur la TV), mais on pourra l'exclure du build TV plus tard.
+
+**Terminé quand :** on zappe entre plusieurs chaînes HLS et TS sur la TV sans plantage. Validé dans le navigateur avec des flux HLS de test publics.
 
 ### Phase 5 — Interface des chaînes
 

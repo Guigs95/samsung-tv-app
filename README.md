@@ -18,8 +18,15 @@ npm install
 npm run dev
 ```
 
-Pour essayer sans vraie playlist, saisissez dans Réglages l'adresse `http://localhost:5173/tests/fixtures/sample.m3u` (chaînes fictives).
-En dev, les playlists passent par un proxy du serveur Vite (`/__proxy?url=…`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
+Pour essayer sans vraie playlist, saisissez dans Réglages l'une de ces adresses :
+
+- `http://localhost:5173/tests/fixtures/sample.m3u` : 13 chaînes fictives, pour tester la navigation ;
+- `http://localhost:5173/tests/fixtures/test-streams.m3u` : flux HLS de test publics, pour tester la lecture et les erreurs.
+
+En dev, playlists et flux passent par un proxy du serveur Vite (`/__proxy/https/hôte/chemin`) qui contourne les blocages CORS du navigateur ; sur la TV, l'app y accède directement.
+Dans le navigateur, seuls le HLS et le MP4 sont lisibles ; les flux MPEG-TS bruts (`.ts`) ne le sont que sur la TV.
+
+En lecture : P+/P− (Page haut/bas) ou ▲▼ changent de chaîne, les chiffres tapent un numéro, OK affiche les infos, Espace met en pause, Retour revient à la liste.
 
 La télécommande se simule au clavier : flèches, Entrée, Échap ou Retour arrière = Retour, Page haut/bas = chaîne +/−, Espace = lecture/pause, `r` `g` `y` `b` = touches de couleur.
 

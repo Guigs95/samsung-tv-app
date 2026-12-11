@@ -8,6 +8,7 @@ import { installLogoFallback } from './ui/channel-tile';
 import { ExitDialog } from './ui/exit-dialog';
 import { createHomeScreen, type Section } from './ui/home';
 import { createPlaceholderScreen } from './ui/placeholder';
+import { createPlayerScreen } from './ui/player-screen';
 import { ScreenStack } from './ui/screens';
 import { createSettingsScreen } from './ui/settings';
 import { toast } from './ui/toast';
@@ -24,8 +25,15 @@ function setPlaylist(next: Playlist): void {
 }
 
 function selectChannel(channel: Channel): void {
-  setLastChannel(channel.url);
-  toast(`${channel.name} : la lecture arrive en phase 4.`);
+  if (!playlist) return;
+  screens.push(
+    createPlayerScreen({
+      channels: playlist.channels,
+      startIndex: channel.number - 1,
+      onClose: () => screens.pop(),
+      onChannelOpened: (opened) => setLastChannel(opened.url),
+    }),
+  );
 }
 
 function openSettings(): void {

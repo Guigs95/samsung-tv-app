@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vitest/config';
 
@@ -36,8 +37,8 @@ function classicScript(): Plugin {
   };
 }
 
-// Proxy du serveur de dev : /__proxy?url=<adresse> relaie la requête côté Node, sans contrainte CORS.
-// Le navigateur du Mac peut ainsi charger des playlists qui refusent les requêtes cross-origin.
+// Proxy du serveur de dev : /__proxy/<schéma>/<hôte>/<chemin> relaie la requête côté Node, sans contrainte CORS.
+// Le navigateur du Mac peut ainsi charger des playlists et des flux HLS qui refusent les requêtes cross-origin.
 // N'existe qu'en dev (npm run dev) : sur la TV, l'app accède directement au réseau.
 function devCorsProxy(): Plugin {
   return {
@@ -45,19 +46,36 @@ function devCorsProxy(): Plugin {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/__proxy', async (req, res) => {
-        const target = new URL(req.url ?? '', 'http://localhost').searchParams.get('url');
-        if (!target || !/^https?:\/\//i.test(target)) {
+        // /__proxy/https/hôte/chemin?requête → https://hôte/chemin?requête
+        // Cette forme garde les adresses relatives d'une playlist HLS derrière le proxy.
+        const match = /^\/(https?)\/(.+)$/i.exec(req.url ?? '');
+        if (!match) {
           res.statusCode = 400;
-          res.end('Paramètre url manquant ou invalide');
+          res.end('Adresse attendue : /__proxy/https/hôte/chemin');
           return;
         }
+        const target = `${match[1]}://${match[2]}`;
         try {
-          const upstream = await fetch(target, { redirect: 'follow' });
+          // Relais en continu (segments vidéo) ; l'en-tête Range est transmis pour les MP4.
+          const range = req.headers.range;
+          const upstream = await fetch(target, { redirect: 'follow', headers: range ? { range } : {} });
           res.statusCode = upstream.status;
-          const type = upstream.headers.get('content-type');
-          if (type) res.setHeader('content-type', type);
+          // fetch décompresse le corps : la longueur d'origine n'est valable que sans content-encoding.
+          const headers = ['content-type', 'content-range', 'accept-ranges'];
+          if (!upstream.headers.get('content-encoding')) headers.push('content-length');
+          for (const header of headers) {
+            const value = upstream.headers.get(header);
+            if (value) res.setHeader(header, value);
+          }
           res.setHeader('access-control-allow-origin', '*');
-          res.end(Buffer.from(await upstream.arrayBuffer()));
+          if (!upstream.body) {
+            res.end();
+            return;
+          }
+          const body = Readable.fromWeb(upstream.body as import('node:stream/web').ReadableStream);
+          req.on('close', () => body.destroy());
+          body.on('error', () => res.destroy());
+          body.pipe(res);
         } catch (error) {
           res.statusCode = 502;
           res.end(`Proxy : ${String(error)}`);
@@ -76,6 +94,8 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     modulePreload: false,
+    // hls.js (~500 kB, lecteur du navigateur) est inclus ; l'app est chargée depuis la TV, pas par le réseau.
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: { format: 'iife', inlineDynamicImports: true },
     },

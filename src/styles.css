@@ -283,3 +283,87 @@ button {
   font-size: 32px;
   box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
 }
+
+/* Lecture plein écran.
+   Sur la TV, AVPlay dessine la vidéo DERRIÈRE la page : tout doit être transparent pendant la lecture. */
+html.is-playing,
+html.is-playing body {
+  background: transparent;
+}
+
+.player-screen {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000; /* <video> du navigateur ; l'<object> AVPlay reste transparent */
+}
+
+object.video-layer { background: transparent; }
+
+.osd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 120px 120px 64px;
+  background: linear-gradient(to top, rgb(0 0 0 / 85%), rgb(0 0 0 / 0%));
+}
+
+.osd-channel {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.osd-number {
+  font-size: 56px;
+  font-weight: 700;
+  min-width: 100px;
+}
+
+.osd-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.osd-name {
+  font-size: 52px;
+  font-weight: 600;
+}
+
+.osd-group {
+  font-size: 30px;
+  color: var(--muted);
+}
+
+.osd-state {
+  min-height: 44px;
+  margin-top: 24px;
+  font-size: 34px;
+}
+
+.osd-state[data-kind="error"] { color: #ff8b8f; }
+
+.osd-hint {
+  margin-top: 16px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.number-entry {
+  position: absolute;
+  top: 64px;
+  right: 96px;
+  padding: 16px 40px;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 75%);
+  font-size: 72px;
+  font-weight: 700;
+}

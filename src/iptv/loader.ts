@@ -13,7 +13,18 @@ export class PlaylistLoadError extends Error {
  * on passe par le proxy du serveur Vite. Sur la TV, `<access origin="*">` suffit.
  */
 export function networkUrl(url: string): string {
-  return import.meta.env.DEV ? `/__proxy?url=${encodeURIComponent(url)}` : url;
+  if (!import.meta.env.DEV) return url;
+  return proxiedUrl(url, window.location.origin);
+}
+
+/**
+ * Adresse vue à travers le proxy de dev : https://hôte/chemin → /__proxy/https/hôte/chemin.
+ * Les adresses du serveur de dev lui-même (déjà proxifiées ou locales) sont laissées telles quelles.
+ */
+export function proxiedUrl(url: string, devOrigin: string): string {
+  if (url.startsWith(devOrigin) || url.startsWith('/')) return url;
+  const match = /^(https?):\/\/(.+)$/i.exec(url);
+  return match ? `/__proxy/${match[1].toLowerCase()}/${match[2]}` : url;
 }
 
 export async function fetchText(url: string): Promise<string> {
